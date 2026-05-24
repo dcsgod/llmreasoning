@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM Mastery Roadmap — Build · Fine-tune · Reason</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0b;
+  --bg2:#111113;
+  --bg3:#18181b;
+  --surface:#1e1e22;
+  --border:#2a2a30;
+  --border2:#363640;
+  --text:#e8e6e1;
+  --muted:#7a7880;
+  --faint:#3a3840;
+  --accent-gold:#c9a96e;
+  --accent-teal:#4ecdc4;
+  --accent-coral:#ff6b6b;
+  --accent-blue:#7eb8f7;
+  --accent-green:#6bcb77;
+  --accent-purple:#b497f7;
+  --font-display:'DM Serif Display',serif;
+  --font-mono:'DM Mono',monospace;
+  --font-body:'Instrument Sans',sans-serif;
+}
+
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  font-size:15px;
+  line-height:1.6;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* grain overlay */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:1000;
+  opacity:.5;
+}
+
+/* ─── HERO ─── */
+.hero{
+  padding:80px 60px 60px;
+  border-bottom:1px solid var(--border);
+  position:relative;
+  overflow:hidden;
+}
+.hero::after{
+  content:'';
+  position:absolute;
+  top:-120px;right:-80px;
+  width:500px;height:500px;
+  background:radial-gradient(circle,rgba(201,169,110,.07) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-eyebrow{
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:.18em;
+  color:var(--accent-gold);
+  text-transform:uppercase;
+  margin-bottom:20px;
+  display:flex;align-items:center;gap:10px;
+}
+.hero-eyebrow::before{content:'';display:block;width:32px;height:1px;background:var(--accent-gold);opacity:.6}
+
+.hero h1{
+  font-family:var(--font-display);
+  font-size:clamp(38px,5vw,68px);
+  font-weight:400;
+  line-height:1.1;
+  color:var(--text);
+  margin-bottom:24px;
+  max-width:800px;
+}
+.hero h1 em{
+  font-style:italic;
+  color:var(--accent-gold);
+}
+
+.hero-sub{
+  font-size:16px;
+  color:var(--muted);
+  max-width:600px;
+  margin-bottom:40px;
+  line-height:1.7;
+}
+
+.hero-stats{
+  display:flex;gap:40px;flex-wrap:wrap;
+}
+.stat-item{
+  display:flex;flex-direction:column;gap:3px;
+}
+.stat-num{
+  font-family:var(--font-mono);
+  font-size:28px;
+  font-weight:500;
+  color:var(--text);
+}
+.stat-label{
+  font-size:12px;
+  color:var(--muted);
+  letter-spacing:.06em;
+}
+
+/* progress bar */
+.global-progress{
+  margin-top:36px;
+  display:flex;align-items:center;gap:16px;
+}
+.gp-track{
+  flex:1;max-width:320px;
+  height:2px;
+  background:var(--border2);
+  border-radius:2px;
+  overflow:hidden;
+}
+.gp-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--accent-gold),var(--accent-teal));
+  border-radius:2px;
+  width:0%;
+  transition:width .6s cubic-bezier(.4,0,.2,1);
+}
+.gp-label{
+  font-family:var(--font-mono);
+  font-size:12px;
+  color:var(--muted);
+}
+
+/* ─── TARGET ROLES ─── */
+.roles-strip{
+  padding:20px 60px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  background:var(--bg2);
+}
+.roles-label{
+  font-family:var(--font-mono);
+  font-size:10px;
+  letter-spacing:.14em;
+  color:var(--muted);
+  text-transform:uppercase;
+  flex-shrink:0;
+}
+.role-pill{
+  font-size:12px;
+  padding:5px 14px;
+  border:1px solid var(--border2);
+  border-radius:20px;
+  color:var(--muted);
+  white-space:nowrap;
+  transition:all .2s;
+}
+.role-pill:hover{border-color:var(--accent-gold);color:var(--accent-gold)}
+
+/* ─── CONTROLS ─── */
+.controls{
+  padding:24px 60px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  position:sticky;top:0;
+  background:rgba(10,10,11,.92);
+  backdrop-filter:blur(12px);
+  z-index:100;
+}
+.search-wrap{
+  position:relative;
+  flex:1;max-width:300px;
+}
+.search-wrap svg{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  width:14px;height:14px;stroke:var(--muted);fill:none;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  pointer-events:none;
+}
+.search-input{
+  width:100%;
+  padding:9px 12px 9px 36px;
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:6px;
+  color:var(--text);
+  font-size:13px;
+  font-family:var(--font-body);
+  outline:none;
+  transition:border .2s;
+}
+.search-input:focus{border-color:var(--accent-gold)}
+.search-input::placeholder{color:var(--muted)}
+
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.f-btn{
+  padding:6px 14px;
+  border-radius:4px;
+  border:1px solid var(--border);
+  background:transparent;
+  color:var(--muted);
+  font-size:12px;
+  font-family:var(--font-mono);
+  cursor:pointer;
+  letter-spacing:.04em;
+  transition:all .18s;
+}
+.f-btn:hover{border-color:var(--border2);color:var(--text)}
+.f-btn.active{
+  background:var(--accent-gold);
+  border-color:var(--accent-gold);
+  color:#0a0a0b;
+}
+
+/* ─── PHASE GRID ─── */
+.phases{
+  padding:40px 60px 80px;
+  display:flex;flex-direction:column;gap:2px;
+}
+
+.phase{
+  border:1px solid var(--border);
+  border-radius:8px;
+  overflow:hidden;
+  transition:border-color .2s;
+  margin-bottom:8px;
+}
+.phase:hover{border-color:var(--border2)}
+.phase.open{border-color:var(--border2)}
+.phase.done{border-color:rgba(201,169,110,.3)}
+.phase.hidden{display:none}
+
+.phase-head{
+  display:grid;
+  grid-template-columns:64px 1fr auto auto;
+  align-items:center;
+  gap:0;
+  cursor:pointer;
+  padding:0;
+  background:var(--bg2);
+  transition:background .15s;
+}
+.phase-head:hover{background:var(--surface)}
+
+.phase-num-col{
+  padding:22px 0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-right:1px solid var(--border);
+  height:100%;
+}
+.phase-num{
+  font-family:var(--font-mono);
+  font-size:11px;
+  color:var(--muted);
+  letter-spacing:.1em;
+}
+.phase-dot{
+  width:8px;height:8px;border-radius:50%;
+  margin-top:8px;
+  transition:transform .2s;
+}
+.phase-head:hover .phase-dot,.phase.open .phase-dot{transform:scale(1.4)}
+
+.phase-main{
+  padding:20px 24px;
+}
+.phase-cat{
+  font-family:var(--font-mono);
+  font-size:10px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+.phase-name{
+  font-family:var(--font-display);
+  font-size:20px;
+  font-weight:400;
+  color:var(--text);
+  margin-bottom:6px;
+}
+.phase-desc{
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.5;
+  margin-bottom:10px;
+}
+.phase-tags{display:flex;gap:5px;flex-wrap:wrap}
+.ptag{
+  font-family:var(--font-mono);
+  font-size:10px;
+  padding:2px 8px;
+  border:1px solid var(--faint);
+  border-radius:3px;
+  color:var(--muted);
+}
+
+.phase-done-badge{
+  padding:0 20px;
+  font-family:var(--font-mono);
+  font-size:11px;
+  color:var(--accent-teal);
+  opacity:0;
+  transition:opacity .2s;
+  white-space:nowrap;
+}
+.phase.done .phase-done-badge{opacity:1}
+
+.phase-chevron{
+  padding:0 20px;
+  color:var(--muted);
+  font-size:18px;
+  transition:transform .25s;
+  line-height:1;
+}
+.phase.open .phase-chevron{transform:rotate(180deg)}
+
+/* ─── PHASE BODY ─── */
+.phase-body{
+  display:none;
+  padding:24px;
+  background:var(--bg);
+  border-top:1px solid var(--border);
+}
+.phase.open .phase-body{display:block}
+
+.section-label{
+  font-family:var(--font-mono);
+  font-size:10px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:14px;
+  display:flex;align-items:center;gap:10px;
+}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.resources{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:10px;
+  margin-bottom:24px;
+}
+.res-card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:14px 16px;
+  cursor:pointer;
+  transition:all .18s;
+  text-decoration:none;
+  display:block;
+}
+.res-card:hover{
+  border-color:var(--border2);
+  background:var(--surface);
+  transform:translateY(-1px);
+}
+.res-type-badge{
+  display:inline-block;
+  font-family:var(--font-mono);
+  font-size:9px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  padding:2px 8px;
+  border-radius:3px;
+  margin-bottom:8px;
+}
+.res-name{
+  font-size:13px;
+  font-weight:500;
+  color:var(--text);
+  line-height:1.45;
+  margin-bottom:4px;
+}
+.res-note{
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.4;
+}
+.res-arrow{
+  margin-top:10px;
+  font-family:var(--font-mono);
+  font-size:11px;
+  color:var(--muted);
+  display:flex;align-items:center;gap:4px;
+}
+
+/* milestones */
+.milestones{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:18px 20px;
+  margin-bottom:18px;
+}
+.milestone-item{
+  display:flex;align-items:baseline;gap:10px;
+  padding:5px 0;
+  font-size:13px;
+  color:var(--text);
+  border-bottom:1px solid var(--border);
+}
+.milestone-item:last-child{border-bottom:none}
+.m-arrow{
+  font-family:var(--font-mono);
+  font-size:12px;
+  flex-shrink:0;
+}
+
+.mark-btn{
+  padding:8px 18px;
+  border:1px solid var(--border2);
+  border-radius:5px;
+  background:transparent;
+  color:var(--muted);
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:.05em;
+  cursor:pointer;
+  transition:all .18s;
+}
+.mark-btn:hover{border-color:var(--accent-teal);color:var(--accent-teal)}
+.phase.done .mark-btn{
+  border-color:var(--accent-teal);
+  color:var(--accent-teal);
+  background:rgba(78,205,196,.08);
+}
+
+/* type badge colors */
+.tb-paper  {background:rgba(180,151,247,.12);color:#b497f7}
+.tb-book   {background:rgba(107,203,119,.12);color:#6bcb77}
+.tb-course {background:rgba(201,169,110,.12);color:#c9a96e}
+.tb-article{background:rgba(126,184,247,.12);color:#7eb8f7}
+.tb-youtube{background:rgba(255,107,107,.12);color:#ff6b6b}
+.tb-docs   {background:rgba(122,120,128,.15);color:#aaa8b5}
+
+/* cat colors */
+.cat-foundations{color:#b497f7}
+.cat-llm-building{color:#6bcb77}
+.cat-fine-tuning{color:#c9a96e}
+.cat-alignment{color:#7eb8f7}
+.cat-reasoning{color:#ff6b6b}
+
+/* dots */
+.dot-foundations{background:#b497f7}
+.dot-llm-building{background:#6bcb77}
+.dot-fine-tuning{background:#c9a96e}
+.dot-alignment{background:#7eb8f7}
+.dot-reasoning{background:#ff6b6b}
+
+/* footer */
+footer{
+  padding:32px 60px;
+  border-top:1px solid var(--border);
+  background:var(--bg2);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;
+}
+.footer-text{
+  font-family:var(--font-mono);
+  font-size:11px;
+  color:var(--muted);
+}
+
+@media(max-width:768px){
+  .hero,.controls,.phases,.roles-strip,footer{padding-left:20px;padding-right:20px}
+  .phase-head{grid-template-columns:48px 1fr auto}
+  .phase-done-badge{display:none}
+  .hero-stats{gap:24px}
+  .resources{grid-template-columns:1fr}
+}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.phase{animation:fadeUp .4s ease both}
+.phase:nth-child(1){animation-delay:.04s}
+.phase:nth-child(2){animation-delay:.08s}
+.phase:nth-child(3){animation-delay:.12s}
+.phase:nth-child(4){animation-delay:.16s}
+.phase:nth-child(5){animation-delay:.20s}
+.phase:nth-child(6){animation-delay:.24s}
+.phase:nth-child(7){animation-delay:.28s}
+.phase:nth-child(8){animation-delay:.32s}
+.phase:nth-child(9){animation-delay:.36s}
+.phase:nth-child(10){animation-delay:.40s}
+.phase:nth-child(11){animation-delay:.44s}
+.phase:nth-child(12){animation-delay:.48s}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">Complete curriculum 2025</div>
+  <h1>LLM Building,<br><em>Reasoning Models</em><br>&amp; Fine-Tuning Roadmap</h1>
+  <p class="hero-sub">Everything you need to go from math fundamentals to building and aligning Claude-level reasoning systems — curated papers, books, courses, and build projects in one place.</p>
+  <div class="hero-stats">
+    <div class="stat-item"><span class="stat-num">12</span><span class="stat-label">phases</span></div>
+    <div class="stat-item"><span class="stat-num">150+</span><span class="stat-label">resources</span></div>
+    <div class="stat-item"><span class="stat-num">36</span><span class="stat-label">build milestones</span></div>
+    <div class="stat-item"><span class="stat-num" id="done-count">0</span><span class="stat-label">phases complete</span></div>
+  </div>
+  <div class="global-progress">
+    <div class="gp-track"><div class="gp-fill" id="gp-fill"></div></div>
+    <span class="gp-label" id="gp-label">0 / 12</span>
+  </div>
+</section>
+
+<!-- ROLES STRIP -->
+<div class="roles-strip">
+  <span class="roles-label">Target roles</span>
+  <span class="role-pill">Research Scientist — LLM</span>
+  <span class="role-pill">ML Engineer — Training</span>
+  <span class="role-pill">Alignment Researcher</span>
+  <span class="role-pill">Fine-tuning Engineer</span>
+  <span class="role-pill">Inference Engineer</span>
+  <span class="role-pill">Reasoning Systems Researcher</span>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input class="search-input" placeholder="Search phases, topics, papers…" id="search" oninput="doSearch(this.value)">
+  </div>
+  <div class="filters">
+    <button class="f-btn active" onclick="setFilter('all',this)">All</button>
+    <button class="f-btn" onclick="setFilter('foundations',this)">Foundations</button>
+    <button class="f-btn" onclick="setFilter('llm-building',this)">LLM building</button>
+    <button class="f-btn" onclick="setFilter('fine-tuning',this)">Fine-tuning</button>
+    <button class="f-btn" onclick="setFilter('alignment',this)">Alignment</button>
+    <button class="f-btn" onclick="setFilter('reasoning',this)">Reasoning</button>
+  </div>
+</div>
+
+<!-- PHASES -->
+<main class="phases" id="phases-container"></main>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-text">LLM Mastery Roadmap · 2025 edition · 12 phases · 150+ resources</span>
+  <span class="footer-text">Built for practitioners targeting Anthropic · DeepMind · OpenAI</span>
+</footer>
+
+<script>
+const PHASES=[
+{id:1,name:"Math & information theory",cat:"foundations",
+ desc:"Linear algebra, probability, calculus, optimization, information theory — the bedrock everything else builds on.",
+ tags:["Linear algebra","Backprop","KL divergence","MLE","Adam","SVD","Entropy","Information theory"],
+ resources:[
+  {type:"Book",  name:"Mathematics for Machine Learning",          note:"Deisenroth — free PDF, comprehensive",                      url:"https://mml-book.github.io"},
+  {type:"Book",  name:"Deep Learning — Goodfellow et al.",         note:"Chapters 1–6 essential for foundations",                    url:"https://www.deeplearningbook.org"},
+  {type:"Course",name:"Gilbert Strang Linear Algebra (MIT OCW)",   note:"The gold standard — 18.06",                                url:"https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010"},
+  {type:"Course",name:"Probability for CS — Stanford CS109",       note:"Full lectures, slides, assignments",                       url:"https://web.stanford.edu/class/cs109"},
+  {type:"Book",  name:"Information Theory, Inference & Learning",  note:"MacKay — free, rigorous, excellent",                       url:"http://www.inference.org.uk/itila"},
+  {type:"Article",name:"The Matrix Calculus You Need for DL",      note:"Parr & Howard — practitioner focused",                     url:"https://explained.ai/matrix-calculus"},
+ ],
+ milestones:["Derive backprop from scratch on paper","Implement Adam optimizer in pure NumPy","Prove KL divergence is non-negative — two ways"]},
+
+{id:2,name:"Python & ML engineering",cat:"foundations",
+ desc:"PyTorch internals, autograd mechanics, CUDA basics, profiling, distributed primitives, Triton kernels.",
+ tags:["PyTorch","Autograd","CUDA","DataLoader","Triton","Profiling","Mixed precision"],
+ resources:[
+  {type:"Docs",  name:"PyTorch official tutorials",                note:"Start with Autograd mechanics deep dive",                  url:"https://pytorch.org/tutorials"},
+  {type:"Course",name:"Full Stack Deep Learning",                  note:"MLOps, training loops, W&B, deployment",                  url:"https://fullstackdeeplearning.com"},
+  {type:"Article",name:"Making Deep Learning Go Brrr",             note:"Horace He — GPU optimization from first principles",        url:"https://horace.io/brrr_intro.html"},
+  {type:"Article",name:"PyTorch internals — Edward Yang",          note:"Tensor storage, dispatch, autograd graph",                 url:"http://blog.ezyang.com/2019/05/pytorch-internals"},
+  {type:"YouTube",name:"Neural Nets: Zero to Hero — Karpathy",     note:"Micrograd → nanoGPT — absolutely unmissable",             url:"https://karpathy.ai/zero-to-hero.html"},
+  {type:"Docs",  name:"Triton language documentation",             note:"Custom GPU kernels for LLM ops",                          url:"https://triton-lang.org"},
+ ],
+ milestones:["Write a custom autograd engine (micrograd style)","Profile a training loop with torch.profiler","Implement a fused CUDA kernel with Triton"]},
+
+{id:3,name:"Transformers from scratch",cat:"foundations",
+ desc:"Attention Is All You Need through modern variants — RoPE, GQA, Flash Attention, MoE, Mamba, Ring Attention.",
+ tags:["Multi-head attention","BERT","GPT","RoPE","GQA","Flash Attention","MoE","Mamba","Ring Attention"],
+ resources:[
+  {type:"Paper", name:"Attention Is All You Need",                 note:"Vaswani et al. 2017 — the original transformer",           url:"https://arxiv.org/abs/1706.03762"},
+  {type:"Paper", name:"Flash Attention 2",                         note:"Dao 2023 — IO-aware exact attention",                      url:"https://arxiv.org/abs/2307.08691"},
+  {type:"Paper", name:"RoFormer — Rotary Position Embedding",      note:"Su et al. 2022 — now universal",                          url:"https://arxiv.org/abs/2104.09864"},
+  {type:"Paper", name:"GQA: Grouped-Query Attention",              note:"Ainslie et al. 2023 — inference efficiency",               url:"https://arxiv.org/abs/2305.13245"},
+  {type:"Paper", name:"Mixtral of Experts",                        note:"Mistral AI 2024 — sparse MoE in practice",                url:"https://arxiv.org/abs/2401.04088"},
+  {type:"Paper", name:"Mamba: Linear-Time SSMs",                   note:"Gu & Dao 2023 — attention alternative",                   url:"https://arxiv.org/abs/2312.00752"},
+  {type:"YouTube",name:"Let's build GPT — Karpathy",               note:"nanoGPT full walkthrough, 2 hours",                        url:"https://youtu.be/kCc8FmEb1nY"},
+  {type:"Article",name:"The Illustrated Transformer",              note:"Jay Alammar — best visual explainer on the web",           url:"https://jalammar.github.io/illustrated-transformer"},
+ ],
+ milestones:["Implement a transformer encoder-decoder from scratch","Add Flash Attention to your implementation","Train GPT on Shakespeare (~10M params) and sample"]},
+
+{id:4,name:"LLM pre-training & scaling",cat:"llm-building",
+ desc:"Scaling laws, data curation, distributed training strategies (DDP, FSDP, tensor parallelism), open LLM codebases.",
+ tags:["Scaling laws","Chinchilla","LLaMA","Megatron","ZeRO","FSDP","Data curation","Distributed training"],
+ resources:[
+  {type:"Paper", name:"Scaling Laws for Neural Language Models",   note:"Kaplan et al. 2020 — OpenAI",                             url:"https://arxiv.org/abs/2001.08361"},
+  {type:"Paper", name:"Training Compute-Optimal LLMs (Chinchilla)",note:"Hoffmann et al. 2022 — DeepMind",                        url:"https://arxiv.org/abs/2203.15556"},
+  {type:"Paper", name:"LLaMA 2",                                   note:"Touvron et al. 2023 — open foundation model",             url:"https://arxiv.org/abs/2307.09288"},
+  {type:"Paper", name:"ZeRO: Memory Optimizations",                note:"Rajbhandari et al. 2020 — DeepSpeed",                     url:"https://arxiv.org/abs/1910.02054"},
+  {type:"Paper", name:"Megatron-LM: Tensor Parallelism",           note:"Shoeybi et al. 2019 — multi-GPU LLM training",           url:"https://arxiv.org/abs/1909.08053"},
+  {type:"Paper", name:"The Pile — 800GB Training Dataset",         note:"EleutherAI — data curation case study",                   url:"https://arxiv.org/abs/2101.00027"},
+  {type:"Docs",  name:"nanoGPT codebase — Karpathy",               note:"Minimal GPT-2 training, highly readable",                 url:"https://github.com/karpathy/nanoGPT"},
+  {type:"Docs",  name:"PyTorch FSDP tutorial",                     note:"Fully Sharded Data Parallel — official",                  url:"https://pytorch.org/tutorials/intermediate/FSDP_tutorial.html"},
+  {type:"Article",name:"Llm.c — pure C LLM training",             note:"Karpathy — understand every byte",                        url:"https://github.com/karpathy/llm.c"},
+ ],
+ milestones:["Train GPT-2 (124M) on a custom dataset","Implement gradient checkpointing to cut memory","Run DDP training across 2+ GPUs and benchmark"]},
+
+{id:5,name:"Tokenization & data pipelines",cat:"llm-building",
+ desc:"BPE, SentencePiece, Unigram LM, data quality filters, deduplication, and processing web-scale text.",
+ tags:["BPE","SentencePiece","Unigram","Deduplication","Quality filters","Common Crawl","DataComp"],
+ resources:[
+  {type:"Paper", name:"BPE: Neural MT with Rare Words",            note:"Sennrich et al. 2016 — origin of BPE",                    url:"https://arxiv.org/abs/1508.07909"},
+  {type:"Docs",  name:"Hugging Face Tokenizers",                   note:"Fast tokenizer library — BPE/Unigram",                    url:"https://huggingface.co/docs/tokenizers"},
+  {type:"Paper", name:"Deduplicating Training Data",               note:"Lee et al. 2022 — quality at scale",                      url:"https://arxiv.org/abs/2107.06499"},
+  {type:"Paper", name:"DataComp: data filtering benchmark",        note:"Gadre et al. 2023",                                       url:"https://arxiv.org/abs/2304.14108"},
+  {type:"YouTube",name:"Let's build the tokenizer — Karpathy",     note:"Builds BPE from scratch, 2 hours",                        url:"https://youtu.be/zduSFxRajkE"},
+  {type:"Article",name:"Tokenization is everything",               note:"Practical pitfalls and edge cases",                       url:"https://learnbybuilding.ai/tutorials/tokenization-is-everything"},
+ ],
+ milestones:["Build a BPE tokenizer from scratch in Python","Process and deduplicate 1GB of web text","Measure token fertility across 5 languages"]},
+
+{id:6,name:"Instruction tuning & SFT",cat:"fine-tuning",
+ desc:"Supervised fine-tuning, instruction datasets, chat templates, LoRA, QLoRA, and PEFT methods.",
+ tags:["SFT","LoRA","QLoRA","Alpaca","FLAN","Chat templates","PEFT","DoRA"],
+ resources:[
+  {type:"Paper", name:"LoRA: Low-Rank Adaptation",                 note:"Hu et al. 2021 — the PEFT standard",                      url:"https://arxiv.org/abs/2106.09685"},
+  {type:"Paper", name:"QLoRA: Efficient Finetuning of Quantized LLMs",note:"Dettmers et al. 2023",                               url:"https://arxiv.org/abs/2305.14314"},
+  {type:"Paper", name:"FLAN: Fine-tuned Language Models",          note:"Wei et al. 2022 — instruction tuning at scale",           url:"https://arxiv.org/abs/2109.01652"},
+  {type:"Paper", name:"Self-Instruct",                             note:"Wang et al. 2022 — synthetic data generation",            url:"https://arxiv.org/abs/2212.10560"},
+  {type:"Docs",  name:"TRL library — Hugging Face",                note:"SFT, RLHF, DPO all in one library",                       url:"https://huggingface.co/docs/trl"},
+  {type:"Docs",  name:"LLaMA Factory",                             note:"Unified fine-tuning framework, easy setup",               url:"https://github.com/hiyouga/LLaMA-Factory"},
+  {type:"Article",name:"Practical tips for fine-tuning LLMs",      note:"Sebastian Raschka — comprehensive guide",                  url:"https://magazine.sebastianraschka.com/p/practical-tips-for-finetuning-llms"},
+ ],
+ milestones:["Fine-tune LLaMA-3 8B with LoRA on custom data","Compare SFT vs base model on benchmarks","Build a data cleaning pipeline for instruction data"]},
+
+{id:7,name:"RLHF & preference learning",cat:"alignment",
+ desc:"RLHF pipeline, reward model training, DPO, Constitutional AI, RLAIF, and scalable human feedback.",
+ tags:["RLHF","PPO","DPO","Reward model","RLAIF","Constitutional AI","ORPO","SimPO"],
+ resources:[
+  {type:"Paper", name:"Training LMs to Follow Instructions (RLHF)",note:"Ouyang et al. 2022 — InstructGPT",                       url:"https://arxiv.org/abs/2203.02155"},
+  {type:"Paper", name:"Direct Preference Optimization (DPO)",      note:"Rafailov et al. 2023 — RLHF without RL",                  url:"https://arxiv.org/abs/2305.18290"},
+  {type:"Paper", name:"Constitutional AI",                         note:"Bai et al. 2022 — Anthropic's core method",               url:"https://arxiv.org/abs/2212.08073"},
+  {type:"Paper", name:"RLAIF: Scaling RLHF with AI Feedback",     note:"Lee et al. 2023 — Google DeepMind",                       url:"https://arxiv.org/abs/2309.00267"},
+  {type:"Paper", name:"ORPO: Odds Ratio Preference Optimization",  note:"Hong et al. 2024 — SFT + alignment in one step",          url:"https://arxiv.org/abs/2403.07691"},
+  {type:"Docs",  name:"TRL RLHF tutorial",                        note:"End-to-end PPO fine-tuning walkthrough",                   url:"https://huggingface.co/docs/trl/ppo_trainer"},
+  {type:"Article",name:"RLHF: From zero to ChatGPT",              note:"Lambert et al. — Hugging Face blog, essential",            url:"https://huggingface.co/blog/rlhf"},
+  {type:"Paper", name:"Reward Model Ensembles",                    note:"Coste et al. 2023 — robust preferences",                  url:"https://arxiv.org/abs/2310.02743"},
+ ],
+ milestones:["Train a reward model on human preference pairs","Run DPO on an SFT checkpoint and compare","Implement a Constitutional AI critique-revision loop"]},
+
+{id:8,name:"RL for LLMs — PPO, GRPO, TRPO",cat:"alignment",
+ desc:"Policy gradient theory, PPO, GRPO, GAE, reward hacking, KL penalties — the RL engine behind o1 and R1.",
+ tags:["PPO","GRPO","TRPO","GAE","KL penalty","Reward hacking","Policy gradient","Clip objective"],
+ resources:[
+  {type:"Paper", name:"Proximal Policy Optimization (PPO)",        note:"Schulman et al. 2017 — OpenAI foundational",              url:"https://arxiv.org/abs/1707.06347"},
+  {type:"Paper", name:"GRPO: Group Relative Policy Optimization",  note:"DeepSeek-Math 2024 — lighter than PPO",                   url:"https://arxiv.org/abs/2402.03300"},
+  {type:"Paper", name:"Trust Region Policy Optimization (TRPO)",   note:"Schulman et al. 2015 — theory foundation",                url:"https://arxiv.org/abs/1502.05477"},
+  {type:"Paper", name:"High-Dimensional Control with GAE",         note:"Schulman et al. 2016 — advantage estimation",             url:"https://arxiv.org/abs/1506.02438"},
+  {type:"Paper", name:"DeepSeek-R1 — GRPO for Reasoning",         note:"DeepSeek 2025 — full training recipe",                    url:"https://arxiv.org/abs/2501.12948"},
+  {type:"YouTube",name:"John Schulman — RL for LLMs lecture",      note:"OpenAI — policy gradient from scratch",                   url:"https://youtu.be/oPGVsoBonLM"},
+  {type:"Article",name:"37 Implementation Details of PPO",         note:"Costa Huang — every practical subtlety",                  url:"https://iclr-blog-track.github.io/2022/03/25/ppo-implementation-details"},
+ ],
+ milestones:["Train a PPO agent on a verifiable reward task","Implement KL penalty in a training loop","Reproduce GRPO on a math reasoning dataset"]},
+
+{id:9,name:"Reasoning models & test-time compute",cat:"reasoning",
+ desc:"Chain-of-thought, process reward models, MCTS, test-time scaling, o1, DeepSeek-R1 — building models that think.",
+ tags:["CoT","ToT","PRM","MCTS","o1","DeepSeek-R1","Self-consistency","Best-of-N","Beam search"],
+ resources:[
+  {type:"Paper", name:"Chain-of-Thought Prompting",                note:"Wei et al. 2022 — Google Brain",                          url:"https://arxiv.org/abs/2201.11903"},
+  {type:"Paper", name:"Tree of Thoughts",                          note:"Yao et al. 2023 — deliberate problem solving",             url:"https://arxiv.org/abs/2305.10601"},
+  {type:"Paper", name:"Let's Verify Step by Step (PRMs)",          note:"Lightman et al. 2023 — OpenAI",                           url:"https://arxiv.org/abs/2305.20050"},
+  {type:"Paper", name:"DeepSeek-R1",                               note:"DeepSeek 2025 — open reasoning model",                    url:"https://arxiv.org/abs/2501.12948"},
+  {type:"Paper", name:"Scaling LLM Test-Time Compute",             note:"Snell et al. 2024 — Google DeepMind",                     url:"https://arxiv.org/abs/2408.03314"},
+  {type:"Paper", name:"Self-Consistency Improves CoT Reasoning",   note:"Wang et al. 2022",                                        url:"https://arxiv.org/abs/2203.11171"},
+  {type:"Paper", name:"MCTS for LLM Reasoning (rStar)",            note:"Qi et al. 2024 — Monte Carlo tree search",                url:"https://arxiv.org/abs/2408.06195"},
+  {type:"Article",name:"Transformer Circuits Thread",              note:"Anthropic — mechanistic view of reasoning",                url:"https://transformer-circuits.pub"},
+ ],
+ milestones:["Implement best-of-N sampling with a reward model","Build a step-level verifier (PRM) for math problems","Reproduce GRPO on MATH benchmark — DeepSeek-R1 style"]},
+
+{id:10,name:"Alignment, safety & interpretability",cat:"alignment",
+ desc:"AI safety fundamentals, mechanistic interpretability, superposition, sparse autoencoders, steering vectors, evals.",
+ tags:["Superposition","Circuits","Induction heads","Sparse autoencoders","Steering vectors","Evals","Scalable oversight"],
+ resources:[
+  {type:"Paper", name:"Toy Models of Superposition",               note:"Anthropic 2022 — features in neural nets",                url:"https://transformer-circuits.pub/2022/toy_model"},
+  {type:"Paper", name:"In-context Learning and Induction Heads",   note:"Olsson et al. 2022 — Anthropic circuits",                 url:"https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads"},
+  {type:"Paper", name:"Representation Engineering",                note:"Zou et al. 2023 — reading the residual stream",           url:"https://arxiv.org/abs/2310.01405"},
+  {type:"Paper", name:"Sparse Autoencoders find features",         note:"Bricken et al. 2023 — Anthropic",                         url:"https://transformer-circuits.pub/2023/monosemantic-features"},
+  {type:"Paper", name:"Scalable Oversight via Debate",             note:"Irving et al. 2018 — OpenAI",                             url:"https://arxiv.org/abs/1805.00899"},
+  {type:"Book",  name:"Human Compatible — Stuart Russell",         note:"AI alignment philosophy — essential reading",              url:"https://www.penguinrandomhouse.com/books/566677/human-compatible-by-stuart-russell"},
+  {type:"Docs",  name:"Anthropic alignment research",              note:"Published research directions and papers",                 url:"https://www.anthropic.com/research"},
+  {type:"Article",name:"Mechanistic Interpretability Explainer",   note:"Neel Nanda — practical intro",                            url:"https://www.neelnanda.io/mechanistic-interpretability/mystery"},
+ ],
+ milestones:["Implement a sparse autoencoder on a small LLM","Find and ablate an induction head in GPT-2","Write an eval suite measuring a specific model capability"]},
+
+{id:11,name:"Inference optimization & deployment",cat:"llm-building",
+ desc:"Quantization, KV-cache management, speculative decoding, continuous batching, vLLM, production serving.",
+ tags:["Quantization","KV cache","Speculative decoding","vLLM","AWQ","GPTQ","PagedAttention","Continuous batching"],
+ resources:[
+  {type:"Paper", name:"Efficient Memory Management — vLLM",        note:"Kwon et al. 2023 — PagedAttention",                       url:"https://arxiv.org/abs/2309.06180"},
+  {type:"Paper", name:"Speculative Decoding",                      note:"Leviathan et al. 2023 — 2–3× faster inference",           url:"https://arxiv.org/abs/2211.17192"},
+  {type:"Paper", name:"GPTQ: Post-Training Quantization",          note:"Frantar et al. 2022 — accurate 4-bit",                    url:"https://arxiv.org/abs/2210.17323"},
+  {type:"Paper", name:"AWQ: Activation-aware Weight Quantization", note:"Lin et al. 2023 — efficient quantization",                url:"https://arxiv.org/abs/2306.00978"},
+  {type:"Paper", name:"LLM.int8() — 8-bit Matrix Multiplication",  note:"Dettmers et al. 2022",                                    url:"https://arxiv.org/abs/2208.07339"},
+  {type:"Docs",  name:"vLLM documentation",                        note:"Production LLM serving engine",                           url:"https://docs.vllm.ai"},
+  {type:"Article",name:"KV Cache explained in depth",              note:"Memory calculations and optimization",                     url:"https://medium.com/@joaolages/kv-caching-explained"},
+ ],
+ milestones:["Serve a 7B model with vLLM, measure throughput","Apply GPTQ and benchmark quality-speed tradeoff","Implement speculative decoding with a draft model"]},
+
+{id:12,name:"Research practice & portfolio",cat:"foundations",
+ desc:"Paper reading systems, replication projects, technical writing, open-source contributions, interview preparation.",
+ tags:["Paper replication","Ablations","Open source","Technical writing","Evaluation design","Interview prep"],
+ resources:[
+  {type:"Article",name:"How to read an ML paper (Andrew Ng)",      note:"3-pass method — systematic and fast",                     url:"https://www.andrew.ng/advice/how-to-read-research-papers"},
+  {type:"Article",name:"How to write an ML paper",                 note:"Simon Peyton Jones — concise guide",                      url:"https://simon.peyton-jones.com/research-skills/writing-a-good-research-paper"},
+  {type:"Docs",  name:"Papers With Code",                          note:"Reproducibility benchmarks and code",                     url:"https://paperswithcode.com"},
+  {type:"YouTube",name:"Yannic Kilcher — paper walkthroughs",       note:"GPT-4, LLaMA, RLHF papers explained",                     url:"https://www.youtube.com/@YannicKilcher"},
+  {type:"Article",name:"Anthropic research careers page",           note:"What they look for in candidates",                        url:"https://www.anthropic.com/careers"},
+  {type:"Article",name:"ML interviews — Chip Huyen",               note:"System design + ML fundamentals book",                    url:"https://huyenchip.com/ml-interviews-book"},
+  {type:"Course",name:"LLM course — Hugging Face",                  note:"End-to-end with notebooks, free",                         url:"https://huggingface.co/learn/nlp-course"},
+ ],
+ milestones:["Fully replicate one top-venue LLM paper","Publish a fine-tuning experiment on Hugging Face Hub","Write a technical blog post on a novel finding","Open-source contribute a PR to an LLM codebase"]},
+];
+
+const CAT_COLORS={
+  "foundations":  {text:"#b497f7",dot:"#b497f7",label:"Foundations"},
+  "llm-building": {text:"#6bcb77",dot:"#6bcb77",label:"LLM building"},
+  "fine-tuning":  {text:"#c9a96e",dot:"#c9a96e",label:"Fine-tuning"},
+  "alignment":    {text:"#7eb8f7",dot:"#7eb8f7",label:"Alignment"},
+  "reasoning":    {text:"#ff6b6b",dot:"#ff6b6b",label:"Reasoning"},
+};
+const TYPE_BADGE={
+  "Paper":  "tb-paper",
+  "Book":   "tb-book",
+  "Course": "tb-course",
+  "Article":"tb-article",
+  "YouTube":"tb-youtube",
+  "Docs":   "tb-docs",
+};
+
+let done=new Set();
+let activeFilter="all";
+
+function render(){
+  const container=document.getElementById("phases-container");
+  container.innerHTML="";
+  PHASES.forEach((p,i)=>{
+    const c=CAT_COLORS[p.cat]||CAT_COLORS["foundations"];
+    const el=document.createElement("div");
+    el.className="phase"+(done.has(p.id)?" done":"");
+    el.id="phase-"+p.id;
+    el.style.animationDelay=(i*0.04)+"s";
+    el.innerHTML=`
+<div class="phase-head" onclick="togglePhase(${p.id})">
+  <div class="phase-num-col">
+    <span class="phase-num">${String(p.id).padStart(2,"0")}</span>
+    <div class="phase-dot" style="background:${c.dot}"></div>
+  </div>
+  <div class="phase-main">
+    <div class="phase-cat" style="color:${c.text}">${c.label}</div>
+    <div class="phase-name">${p.name}</div>
+    <div class="phase-desc">${p.desc}</div>
+    <div class="phase-tags">${p.tags.map(t=>`<span class="ptag">${t}</span>`).join("")}</div>
+  </div>
+  <div class="phase-done-badge">✓ complete</div>
+  <div class="phase-chevron">⌄</div>
+</div>
+<div class="phase-body">
+  <div class="section-label">Resources &amp; papers</div>
+  <div class="resources">
+    ${p.resources.map(r=>`<a class="res-card" href="${r.url}" target="_blank" rel="noopener">
+      <span class="res-type-badge ${TYPE_BADGE[r.type]||'tb-docs'}">${r.type}</span>
+      <div class="res-name">${r.name}</div>
+      <div class="res-note">${r.note}</div>
+      <div class="res-arrow">Open ↗</div>
+    </a>`).join("")}
+  </div>
+  <div class="section-label">Build milestones</div>
+  <div class="milestones">
+    ${p.milestones.map(m=>`<div class="milestone-item"><span class="m-arrow" style="color:${c.dot}">→</span>${m}</div>`).join("")}
+  </div>
+  <button class="mark-btn" onclick="markDone(${p.id},event)">${done.has(p.id)?"✓ Mark incomplete":"Mark phase complete"}</button>
+</div>`;
+    container.appendChild(el);
+  });
+  applyFilters(document.getElementById("search").value.toLowerCase());
+}
+
+function togglePhase(id){
+  const el=document.getElementById("phase-"+id);
+  el.classList.toggle("open");
+}
+
+function markDone(id,e){
+  e.stopPropagation();
+  if(done.has(id))done.delete(id);else done.add(id);
+  const el=document.getElementById("phase-"+id);
+  el.classList.toggle("done",done.has(id));
+  el.querySelector(".mark-btn").textContent=done.has(id)?"✓ Mark incomplete":"Mark phase complete";
+  document.getElementById("done-count").textContent=done.size;
+  document.getElementById("gp-fill").style.width=(done.size/12*100)+"%";
+  document.getElementById("gp-label").textContent=done.size+" / 12";
+}
+
+function setFilter(cat,btn){
+  activeFilter=cat;
+  document.querySelectorAll(".f-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  applyFilters(document.getElementById("search").value.toLowerCase());
+}
+
+function doSearch(q){applyFilters(q.toLowerCase())}
+
+function applyFilters(q){
+  PHASES.forEach(p=>{
+    const el=document.getElementById("phase-"+p.id);
+    if(!el)return;
+    const catOk=activeFilter==="all"||p.cat===activeFilter;
+    const text=(p.name+" "+p.desc+" "+p.tags.join(" ")+" "+p.resources.map(r=>r.name+" "+r.note).join(" ")).toLowerCase();
+    const qOk=!q||text.includes(q);
+    el.classList.toggle("hidden",!(catOk&&qOk));
+  });
+}
+
+render();
+</script>
+</body>
+</html>
